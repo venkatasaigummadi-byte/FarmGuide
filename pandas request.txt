@@ -1,0 +1,72 @@
+import requests
+import pandas as pd
+
+# API Configuration
+DATA_GOV_API_KEY = "YOUR_DATA_GOV_IN_API_KEY"  # Replace with your actual key
+RESOURCE_ID = "9ef84268-d588-465a-a308-a864a43d0070"
+BASE_URL = f"https://api.data.gov.in/resource/{RESOURCE_ID}"
+
+def fetch_mandi_prices(state=None, district=None, commodity=None, limit=50):
+    """
+    Fetches real-time Mandi market prices from data.gov.in Agmarknet API.
+    """
+    params = {
+        "api-key": DATA_GOV_API_KEY,
+        "format": "json",
+        "limit": limit
+    }
+    
+    # Add optional filters (Case-sensitive as expected by data.gov.in)
+    if state:
+        params["filters[state]"] = state
+    if district:
+        params["filters[district]"] = district
+    if commodity:
+        params["filters[commodity]"] = commodity
+
+    try:
+        response = requests.get(BASE_URL, params=params, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+        
+        records = data.get("records", [])
+        if not records:
+            print("⚠️ No records found for the given filters.")
+            return pd.DataFrame()
+            
+        # Convert records to Pandas DataFrame
+        df = pd.DataFrame(records)
+        
+        # Rename and reorder columns for clarity
+        rename_cols = {
+            'state': 'State',
+            'district': 'District',
+            'market': 'Mandi Market',
+            'commodity': 'Commodity',
+            'variety': 'Variety',
+            'min_price': 'Min Price (₹/Qtl)',
+            'max_price': 'Max Price (₹/Qtl)',
+            'modal_price': 'Modal Price (₹/Qtl)',
+            'arrival_date': 'Date'
+        }
+        df = df.rename(columns=rename_cols)
+        return df
+
+    except requests.exceptions.RequestException as e:
+        print(f"❌ Error fetching data: {e}")
+        return pd.DataFrame()
+
+# ==========================================
+# Example Usage:
+# ==========================================
+if __name__ == "__main__":
+    # Fetch top 10 Paddy / Cotton prices in Telangana / Andhra Pradesh / Maharashtra
+    df_prices = fetch_mandi_prices(
+        state="Telangana",
+        commodity="Cotton",
+        limit=10
+    )
+    
+    if not df_prices.empty:
+        print("✅ Live Mandi Prices Received:")
+        print(df_prices[['Mandi Market', 'Commodity', 'Variety', 'Modal Price (₹/Qtl)', 'Date']])

@@ -15,8 +15,8 @@ st.set_page_config(page_title="FarmGuide AI", page_icon="🌾", layout="wide", i
 st.markdown("""
     <style>
     #MainMenu {visibility: hidden;}
-    header {visibility: hidden;}
     footer {visibility: hidden;}
+    [data-testid="stToolbar"] {visibility: hidden;}
     </style>
 """, unsafe_allow_html=True)
 CROP_CALENDARS_7LANG = {

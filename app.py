@@ -16,7 +16,8 @@ st.markdown("""
     <style>
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
-    [data-testid="stAppDeployButton"], [data-testid="stMainMenu"] {display: none !important;}
+    [data-testid="stToolbarActions"] {display: none !important;}
+    [data-testid="stMainMenu"] {display: none !important;}
     </style>
 """, unsafe_allow_html=True)
 CROP_CALENDARS_7LANG = {

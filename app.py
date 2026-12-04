@@ -11,7 +11,14 @@ from gtts import gTTS
 import requests
 
 # Page Configuration
-st.set_page_config(page_title="FarmGuide AI", page_icon="🌾", layout="wide")
+st.set_page_config(page_title="FarmGuide AI", page_icon="🌾", layout="wide", initial_sidebar_state="expanded")
+st.markdown("""
+    <style>
+    #MainMenu {visibility: hidden;}
+    header {visibility: hidden;}
+    footer {visibility: hidden;}
+    </style>
+""", unsafe_allow_html=True)
 CROP_CALENDARS_7LANG = {
     # ---------------- 1. CEREALS & MILLETS ----------------
     "paddy": {
